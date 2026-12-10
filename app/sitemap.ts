@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     { url: `${site.url}/contact`, changeFrequency: "yearly", priority: 0.6 },
+    { url: `${site.url}/book`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({

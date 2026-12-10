@@ -46,7 +46,7 @@ export default function ContactPage() {
             </p>
             <div className="ai-rise ai-delay-3 mt-8 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center">
               <BookLink className="px-[34px] py-[17px] text-[16.5px]" arrow>
-                Pick a time on Calendly
+                Pick a time
               </BookLink>
             </div>
             <p className="ai-rise ai-delay-3 mt-7 text-[15.5px] text-cream/70">

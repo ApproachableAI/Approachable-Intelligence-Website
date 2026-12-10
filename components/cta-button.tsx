@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Call to action for the light "paper" pages. By default it books a call
- * on Calendly; pass an internal `href` to link somewhere on the site instead.
+ * (the /book page, or Calendly until the booking engine is set); pass an internal `href` to link somewhere on the site instead.
  * Use variant="ghost" for a quieter look.
  */
 export function CtaButton({

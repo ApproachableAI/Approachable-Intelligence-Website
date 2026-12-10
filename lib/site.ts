@@ -4,6 +4,11 @@
  * the structured data, and the llms.txt overview.
  */
 
+// The booking engine: a Google Apps Script web app on Ty's ty@ calendar (source in the hub,
+// tools/os/apps-script/booking.gs). Paste its /exec URL here; while it is empty, /book shows a
+// contact fallback and every "Book a Call" button keeps pointing at Calendly.
+const bookingApi = "";
+
 export const site = {
   name: "Approachable Intelligence",
   shortName: "Approachable Intelligence",
@@ -14,10 +19,17 @@ export const site = {
     "Approachable Intelligence builds custom AI workflows, writes the guardrails, and trains the team for engineering firms, architects, and service businesses. Based in Colorado, led by founder Ty Coutts.",
   email: "info@approachableintelligence.ai",
   // Every "book a call" button on the site points here.
-  bookingUrl: "https://calendly.com/tycoutts",
+  bookingApi,
+  bookingUrl: bookingApi ? "/book" : "https://calendly.com/tycoutts",
   // Name + email capture for the full Skills Library. Used only on /skills-library.
   formUrl: "https://api.leadconnectorhq.com/widget/form/3ukPBytwlePhvbJz1Jok",
-  founder: { name: "Ty Coutts", firstName: "Ty", photo: "/founders/ty-lake-face.jpg" },
+  founder: {
+    name: "Ty Coutts",
+    firstName: "Ty",
+    photo: "/founders/ty-lake-face.jpg",
+    email: "ty@approachableintelligence.ai",
+    phone: "719-641-5169",
+  },
   serviceAreas: ["Denver", "Roaring Fork Valley", "Colorado"],
   sameAs: [] as string[], // add social profile URLs when ready
 } as const;
