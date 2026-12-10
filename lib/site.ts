@@ -7,7 +7,7 @@
 // The booking engine: a Google Apps Script web app on Ty's ty@ calendar (source in the hub,
 // tools/os/apps-script/booking.gs). Paste its /exec URL here; while it is empty, /book shows a
 // contact fallback and every "Book a Call" button keeps pointing at Calendly.
-const bookingApi = "";
+const bookingApi = "https://script.google.com/macros/s/AKfycbwSJYwkLj5QTcMxkcBPthGiios_qTIWR55av8vyS6S5uMWTO63rCWeHtWu9oEPBaNyh/exec";
 
 export const site = {
   name: "Approachable Intelligence",
