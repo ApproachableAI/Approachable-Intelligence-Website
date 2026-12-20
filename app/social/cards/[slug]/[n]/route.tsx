@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { allPosts } from "@/lib/posts";
 import { getSeries } from "@/lib/series";
 import { site } from "@/lib/site";
+import { decks } from "@/lib/social-decks";
 
 /**
  * Carousel slides for social posts, drawn from a blog post's meta.
@@ -10,6 +11,7 @@ import { site } from "@/lib/site";
  *   2..faqs+1    one quick answer per slide
  *   faqs+2       the closing slide: where to read the rest
  * So a post with three FAQs has five slides. Anything else is a 404.
+ * A name in lib/social-decks.ts (e.g. "intro") serves that deck instead.
  */
 const W = 1080;
 const H = 1350;
@@ -25,8 +27,34 @@ export async function GET(
   { params }: { params: Promise<{ slug: string; n: string }> },
 ) {
   const { slug, n } = await params;
-  const post = allPosts.find((p) => p.slug === slug);
   const i = parseInt(n, 10);
+  const mascot = new URL("/mascot/brain-pointing.png", req.url).toString();
+
+  const deck = decks[slug];
+  if (deck) {
+    if (!Number.isInteger(i) || i < 1 || i > deck.length) {
+      return new Response("Not found", { status: 404 });
+    }
+    const sl = deck[i - 1];
+    return frame(
+      <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+        <div style={{ fontSize: 34, fontWeight: 700, color: C.mustard, letterSpacing: 3 }}>
+          {sl.kicker}
+        </div>
+        <div style={{ fontSize: i === 1 ? 92 : 76, fontWeight: 800, color: C.cream, lineHeight: 1.08 }}>
+          {sl.title}
+        </div>
+        {sl.body ? (
+          <div style={{ fontSize: 44, color: C.sage, lineHeight: 1.38 }}>{sl.body}</div>
+        ) : null}
+      </div>,
+      i,
+      deck.length,
+      mascot,
+    );
+  }
+
+  const post = allPosts.find((p) => p.slug === slug);
   const faqs = post?.faqs ?? [];
   const total = faqs.length + 2;
   if (!post || !Number.isInteger(i) || i < 1 || i > total) {
@@ -36,7 +64,6 @@ export async function GET(
   const label = s
     ? `PART ${post.series!.part} OF ${s.totalParts} · ${s.audience.toUpperCase()}`
     : "APPROACHABLE INTELLIGENCE";
-  const mascot = new URL("/mascot/brain-pointing.png", req.url).toString();
 
   let body: React.ReactNode;
   if (i === 1) {
@@ -77,6 +104,10 @@ export async function GET(
     );
   }
 
+  return frame(body, i, total, mascot);
+}
+
+function frame(body: React.ReactNode, i: number, total: number, mascot: string) {
   return new ImageResponse(
     (
       <div
