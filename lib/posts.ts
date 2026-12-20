@@ -63,7 +63,15 @@ export function today(): string {
   }).format(new Date());
 }
 
+/**
+ * Publishing hold (Ty, December 20, 2026: brand and language under review).
+ * While set, no post dated on or after this day goes live, whatever its
+ * datePublished. Set to null to resume the schedule.
+ */
+export const PUBLISHING_HOLD_FROM: string | null = "2026-12-21";
+
 export function isPublished(post: PostMeta, on: string = today()): boolean {
+  if (PUBLISHING_HOLD_FROM && post.datePublished >= PUBLISHING_HOLD_FROM) return false;
   return post.datePublished <= on;
 }
 
