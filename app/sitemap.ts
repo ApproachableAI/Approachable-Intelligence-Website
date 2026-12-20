@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { posts } from "@/lib/posts";
+import { publishedPosts } from "@/lib/posts";
+import { liveSeries } from "@/lib/series";
+
+// Regenerates hourly so scheduled posts join the sitemap on their publish date.
+export const revalidate = 3600;
 import { industries } from "@/lib/industries";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -28,12 +32,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/book`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
+  const seriesRoutes: MetadataRoute.Sitemap = liveSeries().map((s) => ({
+    url: `${site.url}/resources/series/${s.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  const postRoutes: MetadataRoute.Sitemap = publishedPosts().map((p) => ({
     url: `${site.url}/resources/${p.slug}`,
     lastModified: new Date(`${p.dateUpdated}T00:00:00`),
     changeFrequency: "monthly",
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...postRoutes];
+  return [...staticRoutes, ...seriesRoutes, ...postRoutes];
 }

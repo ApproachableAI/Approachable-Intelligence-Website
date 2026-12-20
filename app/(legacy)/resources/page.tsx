@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { posts, formatDate } from "@/lib/posts";
+import { publishedPosts, formatDate } from "@/lib/posts";
+import { liveSeries, seriesParts } from "@/lib/series";
 import { Container, Section, Eyebrow } from "@/components/ui";
 import { Brain } from "@/components/brain";
 import { CtaBand } from "@/components/cta-band";
@@ -15,7 +16,12 @@ export const metadata: Metadata = buildMetadata({
   path: "/resources",
 });
 
+// Regenerates hourly so scheduled posts appear on their publish date.
+export const revalidate = 3600;
+
 export default function ResourcesPage() {
+  const posts = publishedPosts();
+  const activeSeries = liveSeries();
   return (
     <>
       <JsonLd
@@ -65,6 +71,28 @@ export default function ResourcesPage() {
               Run your numbers &rarr;
             </span>
           </Link>
+          {activeSeries.map((s) => {
+            const live = seriesParts(s).filter((p) => p.live).length;
+            return (
+              <Link
+                key={s.slug}
+                href={`/resources/series/${s.slug}`}
+                className="group mb-6 flex flex-col gap-2 rounded-[2rem] border border-ink/10 bg-cream-200 p-7 transition-colors hover:bg-cream-200/70 sm:p-9"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wide text-rust">
+                  Series &middot; {s.audience} &middot; {live} of {s.totalParts}{" "}
+                  parts out
+                </span>
+                <span className="font-display text-2xl font-semibold text-ink group-hover:text-rust sm:text-3xl">
+                  {s.title}: AI for {s.audience.toLowerCase()}
+                </span>
+                <span className="text-ink/70">{s.description}</span>
+                <span className="mt-2 font-semibold text-rust">
+                  Start the series &rarr;
+                </span>
+              </Link>
+            );
+          })}
           <ul className="grid gap-6 md:grid-cols-2">
             {posts.map((post) => (
               <li key={post.slug}>
@@ -73,6 +101,11 @@ export default function ResourcesPage() {
                   className="group flex h-full flex-col rounded-[2rem] border border-ink/10 bg-cream-200/50 p-7 transition-colors hover:bg-cream-200 sm:p-9"
                 >
                   <div className="flex flex-wrap gap-2">
+                    {post.series ? (
+                      <span className="rounded-full bg-deep px-3 py-1 text-xs font-semibold text-cream">
+                        Part {post.series.part}
+                      </span>
+                    ) : null}
                     {post.tags.slice(0, 2).map((tag) => (
                       <span
                         key={tag}

@@ -142,10 +142,23 @@ export function blogPostingSchema(post: {
   datePublished: string;
   dateModified: string;
   authors: string[];
+  tags?: string[];
+  series?: { name: string; path: string; part: number };
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    ...(post.tags ? { keywords: post.tags.join(", ") } : {}),
+    ...(post.series
+      ? {
+          position: post.series.part,
+          isPartOf: {
+            "@type": "CreativeWorkSeries",
+            name: post.series.name,
+            url: `${site.url}${post.series.path}`,
+          },
+        }
+      : {}),
     headline: post.title,
     description: post.description,
     url: `${site.url}/resources/${post.slug}`,
@@ -155,5 +168,29 @@ export function blogPostingSchema(post: {
     author: post.authors.map((name) => ({ "@type": "Person", name })),
     publisher: { "@id": `${site.url}/#organization` },
     image: logo,
+  };
+}
+
+/** An ordered list of the parts of a series, for the series page. */
+export function seriesSchema(opts: {
+  name: string;
+  description: string;
+  path: string;
+  parts: { name: string; path: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: opts.name,
+    description: opts.description,
+    url: `${site.url}${opts.path}`,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: opts.parts.length,
+    itemListElement: opts.parts.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: `${site.url}${p.path}`,
+    })),
   };
 }
